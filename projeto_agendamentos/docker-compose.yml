@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  db_dev:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agendamentos_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - pg_data_dev:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d agendamentos_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agendamentos_test_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d agendamentos_test_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://user:password@db_dev:5432/agendamentos_db
+      DATABASE_TEST_URL: postgresql+psycopg2://user:password@db_test:5432/agendamentos_test_db
+    depends_on:
+      db_dev:
+        condition: service_healthy
+      db_test:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
+volumes:
+  pg_data_dev:
