@@ -68,3 +68,5 @@ Para verificar a cobertura de código dos testes, você pode usar o `pytest-cov`
     ```
 
     O relatório HTML será gerado na pasta `htmlcov/`.
+
+projeto revisado para entrega.
